@@ -1,0 +1,105 @@
+#include <windows.h>
+
+MAINICON ICON "icon.ico"
+1 ICON "icon.ico"
+1 24 "app.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "CppEditor"
+            VALUE "FileDescription", "C++ 编辑器"
+            VALUE "FileVersion", "1.0.0.0"
+            VALUE "InternalName", "CppEditor"
+            VALUE "OriginalFilename", "CppEditor.exe"
+            VALUE "ProductName", "C++ 编辑器"
+            VALUE "ProductVersion", "1.0.0.0"
+            VALUE "LegalCopyright", "Copyright (C) 2026"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END
+#define IDD_SETTINGS 200
+#define IDC_S_FONT   6001
+#define IDC_S_BG     6002
+#define IDC_S_FG     6003
+#define IDC_S_GBG    6004
+#define IDC_S_GFG    6005
+#define IDC_S_CC     6006
+#define IDC_S_BROWSE 6007
+#define IDC_S_EXE    6008
+#define IDC_S_DLL    6009
+#define IDC_S_STATIC 6010
+#define IDC_S_DYN    6011
+#define IDC_S_LIGHT  6014
+#define IDC_S_DARK   6015
+
+IDD_SETTINGS DIALOGEX 0, 0, 300, 232
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "设置  —  外观与编译器"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
+BEGIN
+    LTEXT           "外观预设", -1, 10, 8, 60, 10
+    PUSHBUTTON      "浅色主题", IDC_S_LIGHT, 10, 20, 60, 14
+    PUSHBUTTON      "深色主题", IDC_S_DARK, 76, 20, 60, 14
+
+    LTEXT           "编辑器字号", -1, 10, 46, 42, 10
+    EDITTEXT        IDC_S_FONT, 56, 43, 30, 13, ES_NUMBER | ES_AUTOHSCROLL
+    LTEXT           "12 - 42，越大字越大", -1, 92, 46, 100, 10
+
+    LTEXT           "颜色（点一下换色）", -1, 10, 64, 70, 10
+    CONTROL         "", IDC_S_BG,  "BUTTON", BS_OWNERDRAW | WS_TABSTOP, 10, 76, 130, 15
+    CONTROL         "", IDC_S_FG,  "BUTTON", BS_OWNERDRAW | WS_TABSTOP, 10, 94, 130, 15
+    CONTROL         "", IDC_S_GBG, "BUTTON", BS_OWNERDRAW | WS_TABSTOP, 10, 112, 130, 15
+    CONTROL         "", IDC_S_GFG, "BUTTON", BS_OWNERDRAW | WS_TABSTOP, 10, 130, 130, 15
+
+    GROUPBOX        "打包默认", -1, 150, 62, 140, 84
+    CONTROL         "EXE", IDC_S_EXE, "BUTTON", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 158, 76, 40, 10
+    CONTROL         "DLL", IDC_S_DLL, "BUTTON", BS_AUTORADIOBUTTON, 158, 90, 40, 10
+    CONTROL         "静态（不依赖 DLL）", IDC_S_STATIC, "BUTTON", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 158, 106, 120, 10
+    CONTROL         "动态（需要运行库 DLL）", IDC_S_DYN, "BUTTON", BS_AUTORADIOBUTTON, 158, 120, 120, 10
+
+    LTEXT           "编译器 g++.exe", -1, 10, 154, 70, 10
+    EDITTEXT        IDC_S_CC, 10, 166, 198, 13, ES_AUTOHSCROLL
+    PUSHBUTTON      "浏览…", IDC_S_BROWSE, 212, 165, 40, 15
+
+    DEFPUSHBUTTON   "确定", IDOK, 172, 208, 52, 16
+    PUSHBUTTON      "取消", IDCANCEL, 230, 208, 52, 16
+END
+
+#define IDD_REPLACE  210
+#define IDC_R_FIND   6201
+#define IDC_R_REPL   6202
+#define IDC_R_CASE   6203
+#define IDC_R_NEXT   6204
+#define IDC_R_DO     6205
+#define IDC_R_ALL    6206
+
+IDD_REPLACE DIALOGEX 0, 0, 250, 116
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "查找 / 替换"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
+BEGIN
+    LTEXT           "查找内容", -1, 10, 12, 44, 10
+    EDITTEXT        IDC_R_FIND, 58, 9, 180, 13, ES_AUTOHSCROLL
+    LTEXT           "替换为", -1, 10, 34, 44, 10
+    EDITTEXT        IDC_R_REPL, 58, 31, 180, 13, ES_AUTOHSCROLL
+    CONTROL         "区分大小写", IDC_R_CASE, "BUTTON", BS_AUTOCHECKBOX | WS_TABSTOP, 58, 50, 70, 12
+    PUSHBUTTON      "查找下一个", IDC_R_NEXT, 10, 74, 54, 16
+    PUSHBUTTON      "替换", IDC_R_DO, 70, 74, 50, 16
+    PUSHBUTTON      "全部替换", IDC_R_ALL, 126, 74, 52, 16
+    DEFPUSHBUTTON   "关闭", IDCANCEL, 184, 74, 54, 16
+END

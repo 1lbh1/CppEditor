@@ -1,0 +1,60 @@
+#include <windows.h>
+
+#define IDR_EDITOR 101
+#define IDD_SETUP 201
+#define IDC_PATH 1001
+#define IDC_BROWSE 1002
+#define IDC_STATUS 1003
+#define IDC_PROGRESS 1004
+
+
+MAINICON ICON "icon.ico"
+1 ICON "icon.ico"
+1 24 "app.manifest"
+101 RCDATA "CppEditor.exe"
+102 RCDATA "toolchain.zip"
+103 RCDATA "CppPack.exe"
+
+IDD_SETUP DIALOGEX 0, 0, 320, 176
+STYLE DS_SETFONT | DS_MODALFRAME | DS_3DLOOK | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "C++ 编辑器 安装程序"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
+BEGIN
+    LTEXT           "安装位置", -1, 12, 12, 60, 10
+    EDITTEXT        IDC_PATH, 12, 24, 236, 13, ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "浏览…", IDC_BROWSE, 254, 23, 54, 15
+    LTEXT           "正在准备…", IDC_STATUS, 12, 46, 296, 44
+    CONTROL         "", IDC_PROGRESS, "msctls_progress32", WS_BORDER, 12, 96, 296, 8
+    LTEXT           "自带 MinGW-w64 (GCC 16.2) 编译器（约 560 MB），装完就能直接编译打包。\n会写入注册表卸载信息（设置 → 应用 可卸载），并创建开始菜单和桌面快捷方式。", -1, 12, 112, 296, 30
+    DEFPUSHBUTTON   "立即安装", IDOK, 172, 148, 68, 18
+    PUSHBUTTON      "取消", IDCANCEL, 248, 148, 60, 18
+END
+
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "CppEditor"
+            VALUE "FileDescription", "C++ 编辑器 安装程序"
+            VALUE "FileVersion", "1.0.0.0"
+            VALUE "InternalName", "CppEditorSetup"
+            VALUE "OriginalFilename", "CppEditor-Setup.exe"
+            VALUE "ProductName", "C++ 编辑器"
+            VALUE "ProductVersion", "1.0.0.0"
+            VALUE "LegalCopyright", "Copyright (C) 2026"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END

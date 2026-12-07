@@ -1,0 +1,8 @@
+# 构建中间产物
+*.o
+*_res.o
+# 大体积随包文件（编译器与安装包不进仓库）
+toolchain.zip
+toolchain_old_broken.zip
+CppEditor-Setup.exe
+*.exe
