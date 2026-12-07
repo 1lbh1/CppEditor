@@ -45,3 +45,20 @@ sudo apt install g++-mingw-w64-x86-64-posix
 
 源码：`editor.cpp`（编辑器）、`pack.cpp`（打包器）、`setup.cpp`（安装程序）。
 随包编译器为 [w64devkit](https://github.com/skeeto/w64devkit)（GCC 16.2），该版本不含 iconv，因此不支持 `-fexec-charset=GBK`；程序会自动探测并回退到 UTF-8 重新编译。
+
+## 命令行
+
+编辑器：
+
+```bat
+CppEditor.exe D:\code\hello.cpp        :: 直接打开文件
+CppEditor.exe --uninstall                :: 自卸载（注册表里登记的就是这个）
+```
+
+打包器（不给 `--autostart` 就只打开窗口、填好参数）：
+
+```bat
+CppPack.exe --src D:\code\hello.cpp --type exe --mode static --name hello --autostart
+```
+
+`--type` 取 `exe` / `dll`，`--mode` 取 `static` / `dynamic`。打包结果落在源码旁的 `dist\` 目录，并同时生成一份 `名字_时间戳.log`。
