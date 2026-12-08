@@ -39,7 +39,7 @@ enum {
     IDM_UNDO = 1101, IDM_CUT, IDM_COPY, IDM_PASTE, IDM_SELALL, IDM_FIND, IDM_FINDNEXT, IDM_REPLACE,
     IDM_COMPILE = 1201, IDM_RUN, IDM_MKEXE, IDM_MKDLL, IDM_RUNUI, IDM_OPENBUILD,
     IDM_CLEAN, IDM_SETCC, IDM_INSTALL, IDM_SETTINGS,
-    IDM_HELP = 1301, IDM_ABOUT, IDM_UNINSTALL,
+    IDM_HELP = 1301, IDM_ABOUT, IDM_UNINSTALL, IDM_CHECKUPDATE, IDM_NETACCEL,
     IDM_RECENT0 = 1401, IDM_RECENT1, IDM_RECENT2, IDM_RECENT3, IDM_RECENT4, IDM_RECENTCLR
 };
 
@@ -53,6 +53,8 @@ static std::wstring g_recent[5];
 #define BTN_FIRST       3001
 
 #define TIMER_PUMP      1
+#define TIMER_UPDATE    2
+#define RCDATA_UPDATE   200
 
 static HWND  g_hMain = NULL, g_hEdit = NULL, g_hOut = NULL, g_hStatus = NULL;
 static HWND  g_hButtons[32] = {0};
@@ -1205,6 +1207,9 @@ static HMENU BuildMenu() {
     AppendMenuW(h, MF_STRING, IDM_HELP, L"使用说明");
     AppendMenuW(h, MF_STRING, IDM_ABOUT, L"关于");
     AppendMenuW(h, MF_SEPARATOR, 0, NULL);
+    AppendMenuW(h, MF_STRING, IDM_CHECKUPDATE, L"检查更新(从 GitHub)");
+    AppendMenuW(h, MF_STRING, IDM_NETACCEL, L"网络加速(GitHub 测速写 hosts)");
+    AppendMenuW(h, MF_SEPARATOR, 0, NULL);
     AppendMenuW(h, MF_STRING, IDM_UNINSTALL, L"卸载此程序");
     AppendMenuW(m, MF_POPUP, (UINT_PTR)h, L"帮助(&H)");
     return m;
@@ -1398,6 +1403,82 @@ static void AddSeparator(HWND) {
 }
 
 // ---------------- 关于 / 帮助 ----------------
+// ---------------- 自动更新 ----------------
+// 把内嵌的 CppUpdate.exe 释放出来（安装目录可写就放安装目录，否则放 %LOCALAPPDATA%）
+static std::wstring EnsureUpdater() {
+    wchar_t self[MAX_PATH] = {0};
+    GetModuleFileNameW(NULL, self, MAX_PATH);
+    std::wstring dir(self);
+    size_t pos = dir.find_last_of(L"\\");
+    if (pos != std::wstring::npos) dir = dir.substr(0, pos);
+    std::wstring a = dir + L"\\CppUpdate.exe";
+    if (FileExists(a)) return a;
+
+    wchar_t local[MAX_PATH] = {0};
+    std::wstring b;
+    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, local))) {
+        b = std::wstring(local) + L"\\CppEditor\\CppUpdate.exe";
+        SHCreateDirectoryExW(NULL, (std::wstring(local) + L"\\CppEditor").c_str(), NULL);
+        if (FileExists(b)) return b;
+    }
+
+    HRSRC hr = FindResourceW(NULL, MAKEINTRESOURCEW(RCDATA_UPDATE), RT_RCDATA);
+    if (!hr) return a;
+    HGLOBAL hg = LoadResource(NULL, hr);
+    if (!hg) return a;
+    void* data = LockResource(hg);
+    DWORD sz = SizeofResource(NULL, hr);
+    if (!data || !sz) return a;
+
+    std::wstring target = b.empty() ? a : b;
+    HANDLE f = CreateFileW(target.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return a;
+    DWORD wr = 0;
+    WriteFile(f, data, sz, &wr, NULL);
+    CloseHandle(f);
+    return (wr == sz) ? target : a;
+}
+
+// 启动后台更新器；mode: 0=自动检查 1=强制检查 2=只做 hosts 加速（要提权）
+static void LaunchUpdater(int mode) {
+    std::wstring up = EnsureUpdater();
+    if (!FileExists(up)) return;
+
+    wchar_t self[MAX_PATH] = {0};
+    GetModuleFileNameW(NULL, self, MAX_PATH);
+
+    std::wstring args;
+    if (mode == 2) {
+        args = L"--hosts";
+        SHELLEXECUTEINFOW sei; ZeroMemory(&sei, sizeof(sei));
+        sei.cbSize = sizeof(sei);
+        sei.lpVerb = L"runas";
+        sei.lpFile = up.c_str();
+        sei.lpParameters = args.c_str();
+        sei.nShow = SW_SHOWNORMAL;
+        sei.fMask = SEE_MASK_NOCLOSEPROCESS;
+        if (ShellExecuteExW(&sei) && sei.hProcess) CloseHandle(sei.hProcess);
+        return;
+    }
+
+    args = L"--check --app \"";
+    args += self;
+    args += L"\"";
+    if (mode == 1) args += L" --force";
+
+    STARTUPINFOW si; ZeroMemory(&si, sizeof(si));
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi; ZeroMemory(&pi, sizeof(pi));
+    std::wstring cmd = L"\"" + up + L"\" " + args;
+    std::vector<wchar_t> buf(cmd.begin(), cmd.end());
+    buf.push_back(0);
+    if (CreateProcessW(NULL, buf.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW,
+                       NULL, NULL, &si, &pi)) {
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+    }
+}
+
 static void ShowAbout() {
     std::wstring msg = std::wstring(APP_NAME) + L"  v" + APP_VERSION +
         L"\n\n原生 Win32 程序，C++ 编写，静态链接，不需要任何运行库或 Python。\n\n"
@@ -2025,6 +2106,11 @@ static LRESULT CALLBACK Main_Proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         SetFocus(g_hEdit);
         return 0;
     case WM_TIMER:
+        if (wp == TIMER_UPDATE) {
+            KillTimer(hwnd, TIMER_UPDATE);
+            LaunchUpdater(0);
+            return 0;
+        }
         if (wp == TIMER_PUMP) PumpBuild();
         return 0;
     case WM_COMMAND: {
@@ -2121,6 +2207,8 @@ static LRESULT CALLBACK Main_Proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         case IDM_INSTALL: DoInstallSelf(); break;
         case IDM_HELP: ShowHelp(); break;
         case IDM_ABOUT: ShowAbout(); break;
+        case IDM_CHECKUPDATE: LaunchUpdater(1); break;
+        case IDM_NETACCEL: LaunchUpdater(2); break;
         case IDM_UNINSTALL: DoUninstallSelf(); return 0;
         }
         return 0;
@@ -2287,6 +2375,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR lpCmdLine, int nCmdShow) 
 
     ShowWindow(hwnd, nCmdShow);
     UpdateWindow(hwnd);
+
+    // 界面出来以后再后台检查更新，不耽误打开速度
+    SetTimer(hwnd, TIMER_UPDATE, 1500, NULL);
 
     if (bUninstall) PostMessageW(hwnd, WM_COMMAND, IDM_UNINSTALL, 0);
 

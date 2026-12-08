@@ -14,6 +14,7 @@ MAINICON ICON "icon.ico"
 101 RCDATA "CppEditor.exe"
 102 RCDATA "toolchain.zip"
 103 RCDATA "CppPack.exe"
+104 RCDATA "CppUpdate.exe"
 
 IDD_SETUP DIALOGEX 0, 0, 320, 176
 STYLE DS_SETFONT | DS_MODALFRAME | DS_3DLOOK | WS_POPUP | WS_CAPTION | WS_SYSMENU
@@ -31,8 +32,8 @@ BEGIN
 END
 
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -45,11 +46,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "CppEditor"
             VALUE "FileDescription", "C++ 编辑器 安装程序"
-            VALUE "FileVersion", "1.0.0.0"
+            VALUE "FileVersion", "1.1.0.0"
             VALUE "InternalName", "CppEditorSetup"
             VALUE "OriginalFilename", "CppEditor-Setup.exe"
             VALUE "ProductName", "C++ 编辑器"
-            VALUE "ProductVersion", "1.0.0.0"
+            VALUE "ProductVersion", "1.1.0.0"
             VALUE "LegalCopyright", "Copyright (C) 2026"
         END
     END

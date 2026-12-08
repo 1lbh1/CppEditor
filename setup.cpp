@@ -17,6 +17,7 @@
 #define IDR_EDITOR      101
 #define IDR_TOOLCHAIN   102
 #define IDR_PACK        103
+#define IDR_UPDATE      104
 #define IDD_SETUP       201
 #define IDC_PATH        1001
 #define IDC_BROWSE      1002
@@ -191,6 +192,7 @@ static LRESULT Install(HWND dlg) {
     std::wstring dxe = g_dir + L"\\CppEditor.exe";
 
     WriteResToFile(IDR_PACK, g_dir + L"\\CppPack.exe");
+    WriteResToFile(IDR_UPDATE, g_dir + L"\\CppUpdate.exe");
 
     if (!WriteEmbeddedExe(dxe)) {
         std::wstring msg = std::wstring(L"写入程序文件失败：\n") + g_dir +
@@ -313,6 +315,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR lpCmdLine, int) {
         SHCreateDirectoryExW(NULL, g_dir.c_str(), NULL);
         std::wstring dxe = g_dir + L"\\CppEditor.exe";
         WriteResToFile(IDR_PACK, g_dir + L"\\CppPack.exe");
+    WriteResToFile(IDR_UPDATE, g_dir + L"\\CppUpdate.exe");
         if (WriteEmbeddedExe(dxe)) {
             EnsureToolchain(NULL);
             WriteUninstallRegistry(dxe);

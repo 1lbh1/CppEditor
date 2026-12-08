@@ -10,22 +10,28 @@ FLAGS="-municode -O2 -s -mwindows -std=c++17 -finput-charset=UTF-8 -fexec-charse
        -static -static-libgcc -static-libstdc++"
 LIBS="-lcomctl32 -lcomdlg32 -lole32 -luuid -lshell32 -lshlwapi -lgdi32 -luser32 -ladvapi32"
 
-echo "[1/6] 资源 editor.rc"
+echo "[1/8] 资源 update.rc"
+$RC -c 65001 -i update.rc -o update_res.o
+
+echo "[2/8] 链接 CppUpdate.exe"
+$CXX $FLAGS update.cpp update_res.o -o CppUpdate.exe $LIBS -lwininet -lversion -lws2_32
+
+echo "[3/8] 资源 editor.rc"
 $RC -c 65001 -i editor.rc -o editor_res.o
 
-echo "[2/6] 链接 CppEditor.exe"
-$CXX $FLAGS editor.cpp editor_res.o -o CppEditor.exe $LIBS
+echo "[4/8] 链接 CppEditor.exe"
+$CXX $FLAGS editor.cpp editor_res.o -o CppEditor.exe $LIBS 2>&1 | grep -v 'UNICODE\|^ \|^$' || true
 
-echo "[3/6] 资源 pack.rc"
+echo "[5/8] 资源 pack.rc"
 $RC -c 65001 -i pack.rc -o pack_res.o
 
-echo "[4/6] 链接 CppPack.exe"
-$CXX $FLAGS pack.cpp pack_res.o -o CppPack.exe $LIBS
+echo "[6/8] 链接 CppPack.exe"
+$CXX $FLAGS pack.cpp pack_res.o -o CppPack.exe $LIBS 2>&1 | grep -v 'UNICODE\|^ \|^$' || true
 
-echo "[5/6] 资源 setup.rc（内嵌编辑器 + 打包器 + 编译器）"
+echo "[7/8] 资源 setup.rc（内嵌编辑器 + 打包器 + 更新器 + 编译器）"
 $RC -c 65001 -i setup.rc -o setup_res.o
 
-echo "[6/6] 链接 CppEditor-Setup.exe"
-$CXX $FLAGS setup.cpp setup_res.o -o CppEditor-Setup.exe $LIBS
+echo "[8/8] 链接 CppEditor-Setup.exe"
+$CXX $FLAGS setup.cpp setup_res.o -o CppEditor-Setup.exe $LIBS 2>&1 | grep -v 'UNICODE\|^ \|^$' || true
 
-ls -la CppEditor.exe CppPack.exe CppEditor-Setup.exe
+ls -la CppEditor.exe CppPack.exe CppUpdate.exe CppEditor-Setup.exe
